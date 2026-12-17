@@ -6,7 +6,7 @@ Quick start:
 
 ```bash
 npm install -g @opencode/cli
-cd runpod-llm-fleet
+cd llm-fleet
 ./scripts/setup-opencode.sh
 ./scripts/validate-opencode.sh
 ```

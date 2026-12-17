@@ -1,0 +1,37 @@
+{
+  "endpoint_name": "chat-heretic",
+  "model": "coder3101/gemma-4-31B-it-heretic",
+  "served_model_name": "gemma-4-31b-heretic",
+  "disk_gb": 100,
+  "vllm_args": [
+    "--quantization", "fp8",
+    "--max-model-len", "65536",
+    "--kv-cache-dtype", "fp8",
+    "--gpu-memory-utilization", "0.92",
+    "--max-num-seqs", "1",
+    "--reasoning-parser", "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser", "gemma4",
+    "--language-model-only",
+    "--default-chat-template-kwargs", "{\"enable_thinking\":true}"
+  ],
+  "search_params": {
+    "gpu_name": {"in": ["L40", "L40S", "RTX A6000", "A100 PCIE", "A100 SXM4"]},
+    "num_gpus": {"eq": 1},
+    "gpu_ram": {"gte": 46000},
+    "disk_space": {"gte": 120},
+    "reliability": {"gte": 0.98},
+    "verified": {"eq": true},
+    "rentable": {"eq": true},
+    "rented": {"eq": false}
+  },
+  "endpoint": {
+    "min_load": 0,
+    "min_cold_load": 0,
+    "cold_workers": 0,
+    "max_workers": 1,
+    "target_queue_time": 4,
+    "max_queue_time": 30,
+    "inactivity_timeout": 600
+  }
+}

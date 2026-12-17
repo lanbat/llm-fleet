@@ -1,6 +1,6 @@
-# runpod-llm-fleet
+# llm-fleet
 
-[![check](https://github.com/lanbat/runpod-llm-fleet/actions/workflows/check.yml/badge.svg)](https://github.com/lanbat/runpod-llm-fleet/actions/workflows/check.yml)
+[![check](https://github.com/lanbat/llm-fleet/actions/workflows/check.yml/badge.svg)](https://github.com/lanbat/llm-fleet/actions/workflows/check.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![IRC: #lanbat on Libera.Chat](https://img.shields.io/badge/IRC-%23lanbat%20on%20Libera.Chat-2f4bff.svg)](https://web.libera.chat/#lanbat)
 
@@ -41,8 +41,8 @@ endpoint is the voice and conversation agent for [lanbat/nixconf](https://github
 You need `curl`, `python3`, `sqlite3`, `npm` and a RunPod API key.
 
 ```bash
-git clone https://github.com/lanbat/runpod-llm-fleet
-cd runpod-llm-fleet
+git clone https://github.com/lanbat/llm-fleet
+cd llm-fleet
 
 # API key for the scripts (opencode reads it from a file, see docs/opencode-setup.md)
 mkdir -p ~/.config/envman
