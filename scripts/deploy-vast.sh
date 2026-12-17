@@ -14,7 +14,7 @@ API="https://console.vast.ai/api/v0"
 OPENAI_BASE="https://openai.vast.ai"
 [ -f "$HOME/.config/envman/VAST.env" ] && . "$HOME/.config/envman/VAST.env"
 VAST_VLLM_IMAGE="${VAST_VLLM_IMAGE:-}"        # required unless VAST_TEMPLATE_HASH is set
-VAST_TEMPLATE_HASH="${VAST_TEMPLATE_HASH:-}"  # reuse an existing template (e.g. vast's official vLLM one)
+VAST_TEMPLATE_HASH="${VAST_TEMPLATE_HASH:-}"  # reuse an existing template (hash_id, or numeric template id)
 APPLY=0
 
 auth() { curl -sS -H "Authorization: Bearer $VAST_API_KEY" -H "Content-Type: application/json" "$@"; }
@@ -39,14 +39,15 @@ template_payload() {  # $1 = model dir
 }
 endpoint_payload() { jq -c '.endpoint + {endpoint_name: .endpoint_name, endpoint_state: "active"}' "$(cfg "$1")"; }
 workergroup_payload() {  # $1 = model dir, $2 = template hash
-  jq -c --arg h "$2" '{endpoint_name: .endpoint_name, template_hash: $h,
+  jq -c --arg h "$2" '{endpoint_name: .endpoint_name,
+    (if ($h|test("^[0-9]+$")) then "template_id" else "template_hash" end): (if ($h|test("^[0-9]+$")) then ($h|tonumber) else $h end),
     search_params: (.search_params | tojson), gpu_ram: 48}' "$(cfg "$1")"
 }
 
 call() {  # $1 label, $2 method path, $3 payload
-  echo "--- $1: POST $2"; echo "$3" | jq .
+  echo "--- $1: POST $2" >&2; echo "$3" | jq . >&2
   [ "$APPLY" = 1 ] || return 0
-  auth -X POST "$API/$2" -d "$3" | tee /dev/stderr
+  auth -X POST "$API/$2" -d "$3" | tee >(cat >&2)
 }
 
 deploy_model() {
