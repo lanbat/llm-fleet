@@ -48,3 +48,4 @@ export VAST_VLLM_IMAGE=vastai/vllm:<tag>    # pin a tag, avoid nightly; or VAST_
 - `workergroup.gpu_ram` is GB; offer-filter `gpu_ram` is MB. No `test_workers` field is documented.
 - Recommended path: own template on `vastai/vllm` (or a custom image) with `onstart` running `vllm serve` on port 18000.
 - `deploy-vast.sh` now builds its own template (`onstart` -> `vllm serve --host 127.0.0.1 --port 18000`, log to `/var/log/portal/vllm.log`). Unverified: whether `vastai/vllm` auto-starts its own vllm (port clash) and puts `vllm` on PATH; check on a trial worker.
+- **Verified 2026-12-17 against live offers:** `gpu_name` uses spaces (`RTX A6000`, `L40S`, `A100 SXM4`), offer-filter `gpu_ram` is MB (L40/L40S = 46068). Our filters match L40/L40S/RTX A6000 (16 offers) for coding-agent, plus A100s for chat-heretic. Cheapest 48GB offers ~$0.40-0.60/hr.
