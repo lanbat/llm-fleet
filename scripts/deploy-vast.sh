@@ -5,7 +5,7 @@
 #
 # UNVERIFIED against a live account (docs-derived, see docs/vast-setup.md):
 #   - the vLLM image / PyWorker wiring (set VAST_VLLM_IMAGE, or VAST_TEMPLATE_HASH to reuse a template)
-#   - how the template turns VLLM_ARGS into `vllm serve` flags
+#   - whether the image auto-starts its own vllm (port clash with our onstart) and has `vllm` on PATH
 #   - gpu_name spellings and gpu_ram units
 set -euo pipefail
 
@@ -21,13 +21,17 @@ auth() { curl -sS -H "Authorization: Bearer $VAST_API_KEY" -H "Content-Type: app
 cfg() { echo "$ROOT/models/$1/vast-serverless.json"; }
 
 template_payload() {  # $1 = model dir
+  # Own template: onstart runs `vllm serve` directly (port 18000 + log path are what PyWorker expects),
+  # so every flag in vast-serverless.json is passed verbatim instead of going through VLLM_ARGS.
   local f; f=$(cfg "$1")
   jq -c --arg image "$VAST_VLLM_IMAGE" '{
     name: ("fleet-" + .endpoint_name),
     image: $image,
-    env: ("-e MODEL_NAME=" + .model
-          + " -e VLLM_ARGS=\"" + ((["--served-model-name", .served_model_name] + .vllm_args) | map(@sh) | join(" ") | gsub("\""; "\\\"")) + "\""
-          + " -p 8000:8000"),
+    env: "-p 18000:18000",
+    onstart: ("mkdir -p /var/log/portal\nnohup vllm serve "
+      + (([.model, "--host", "127.0.0.1", "--port", "18000", "--served-model-name", .served_model_name] + .vllm_args)
+         | map(@sh) | join(" "))
+      + " >> /var/log/portal/vllm.log 2>&1 &\n"),
     runtype: "ssh", ssh_direct: true,
     recommended_disk_space: .disk_gb,
     private: true

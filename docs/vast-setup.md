@@ -16,13 +16,13 @@ counterpart of `endpoint-scaling.json`. It is a **dry run by default**; nothing 
 | `scalerValue` (QUEUE_DELAY) | `target_queue_time` |
 | `executionTimeoutMs`, `flashboot` | no equivalent |
 | `gpuTypeIds` L40/L40S/A6000 | workergroup `search_params` (`gpu_name`, `gpu_ram >= 46000` MB) |
-| template env (`MODEL_NAME`, parsers, ...) | template `env` with `VLLM_ARGS` |
+| template env (`MODEL_NAME`, parsers, ...) | own template; `onstart` runs `vllm serve` with the flags from `vast-serverless.json` |
 | `https://api.runpod.ai/v2/<id>/openai/v1` | `https://openai.vast.ai/<endpoint_name>/v1` (vast API key as bearer) |
 
 ## Usage
 ```bash
 echo 'export VAST_API_KEY="..."' > ~/.config/envman/VAST.env   # never commit or paste keys in chat
-export VAST_VLLM_IMAGE=<vllm image>         # or VAST_TEMPLATE_HASH=<existing template>
+export VAST_VLLM_IMAGE=vastai/vllm:<tag>    # pin a tag, avoid nightly; or VAST_TEMPLATE_HASH=<existing template>
 ./scripts/deploy-vast.sh all                # dry run
 ./scripts/deploy-vast.sh --apply coding     # create template + endpoint + workergroup
 ./scripts/deploy-vast.sh verify             # "pong" smoke test
@@ -47,3 +47,4 @@ export VAST_VLLM_IMAGE=<vllm image>         # or VAST_TEMPLATE_HASH=<existing te
 - `gpu_name`: docs examples use underscores (`RTX_4090`); vast's cached GPU list uses spaces (`RTX A6000`, `L40S`, `A100 SXM4`). Verify with `vastai search offers`.
 - `workergroup.gpu_ram` is GB; offer-filter `gpu_ram` is MB. No `test_workers` field is documented.
 - Recommended path: own template on `vastai/vllm` (or a custom image) with `onstart` running `vllm serve` on port 18000.
+- `deploy-vast.sh` now builds its own template (`onstart` -> `vllm serve --host 127.0.0.1 --port 18000`, log to `/var/log/portal/vllm.log`). Unverified: whether `vastai/vllm` auto-starts its own vllm (port clash) and puts `vllm` on PATH; check on a trial worker.
