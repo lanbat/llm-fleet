@@ -36,14 +36,14 @@ echo 'export RUNPOD_API_KEY="rpa_..."' > ~/.config/envman/RUNPOD.env
 
 # 2. Install opencode + fleet config
 npm install -g @opencode/cli
-cd runpod-llm-fleet
+cd llm-fleet
 ./scripts/setup-opencode.sh
 
 # 3. Validate
 ./scripts/validate-opencode.sh
 
 # 4. Use (first request after idle cold-starts the GPU — 1–5+ min wait)
-cd runpod-llm-fleet
+cd llm-fleet
 opencode                          # TUI — select runpod / qwen3.8-27b
 opencode run --model runpod/qwen3.8-27b "explain this repo"
 ```
@@ -202,7 +202,7 @@ rejects anything else with a 400.
 
 ### Project defaults (`.opencode/opencode.json`)
 
-Checked into this repo. Applied when you run OpenCode inside `runpod-llm-fleet/`.
+Checked into this repo. Applied when you run OpenCode inside `llm-fleet/`.
 
 | Setting | Value | Purpose |
 |---------|-------|---------|
@@ -221,7 +221,7 @@ Checked into this repo. Applied when you run OpenCode inside `runpod-llm-fleet/`
 ### TUI (interactive)
 
 ```bash
-cd runpod-llm-fleet
+cd llm-fleet
 opencode
 ```
 
