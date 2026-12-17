@@ -35,3 +35,15 @@ export VAST_VLLM_IMAGE=<vllm image>         # or VAST_TEMPLATE_HASH=<existing te
 - Quoting of JSON flags inside the `env` string. Inspect the payload before `--apply`.
 - vast's OpenAI proxy lists no vision/embeddings; tool calls work, but `parallel_tool_calls` is unsupported.
 - Cold start re-downloads 31-62 GB weights per worker, as on RunPod; `cold_workers 0` makes that worst-case.
+
+## Findings from reading vast's public docs/PyWorker source (2026-12-17)
+- The code that turns `MODEL_NAME`/`VLLM_ARGS` into a `vllm serve` command is **not public**; whether arbitrary flags
+  work (speculative-config, language-model-only, parsers) cannot be confirmed from docs. Treat the official template as
+  unable to run our flag set until tested.
+- PyWorker proxies to `127.0.0.1:18000` and treats the log line `Application startup complete.` in
+  `/var/log/portal/vllm.log` as ready. A custom image/onstart must run `vllm serve --port 18000` and log there.
+- Template env values are literal (no shell expansion) and are cut at the first `#` for some readers.
+- `vastai/vllm` exists on Docker Hub (tag e.g. `nightly-2026-12-09-cuda-13.2`) but nothing says the serverless template uses it.
+- `gpu_name`: docs examples use underscores (`RTX_4090`); vast's cached GPU list uses spaces (`RTX A6000`, `L40S`, `A100 SXM4`). Verify with `vastai search offers`.
+- `workergroup.gpu_ram` is GB; offer-filter `gpu_ram` is MB. No `test_workers` field is documented.
+- Recommended path: own template on `vastai/vllm` (or a custom image) with `onstart` running `vllm serve` on port 18000.
