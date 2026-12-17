@@ -1,0 +1,37 @@
+# Running the fleet on vast.ai Serverless
+
+Created using Anthropic Claude. Internal draft: keep it internal until a human has reviewed and verified it.
+
+`scripts/deploy-vast.sh` mirrors `deploy-fleet.sh` for [vast.ai Serverless](https://docs.vast.ai/guides/serverless/index.md).
+Covers `coding-agent` and `chat-heretic`. Each has `models/<purpose>/vast-serverless.json`, the vast
+counterpart of `endpoint-scaling.json`. It is a **dry run by default**; nothing has been deployed or tested live.
+
+## Setting mapping (RunPod -> vast)
+
+| RunPod | vast.ai |
+|---|---|
+| `workersMin 0` | `min_load 0`, `cold_workers 0`, `min_cold_load 0` |
+| `workersMax 1` | `max_workers 1` |
+| `idleTimeout` | `inactivity_timeout` (seconds) |
+| `scalerValue` (QUEUE_DELAY) | `target_queue_time` |
+| `executionTimeoutMs`, `flashboot` | no equivalent |
+| `gpuTypeIds` L40/L40S/A6000 | workergroup `search_params` (`gpu_name`, `gpu_ram >= 46000` MB) |
+| template env (`MODEL_NAME`, parsers, ...) | template `env` with `VLLM_ARGS` |
+| `https://api.runpod.ai/v2/<id>/openai/v1` | `https://openai.vast.ai/<endpoint_name>/v1` (vast API key as bearer) |
+
+## Usage
+```bash
+echo 'export VAST_API_KEY="..."' > ~/.config/envman/VAST.env   # never commit or paste keys in chat
+export VAST_VLLM_IMAGE=<vllm image>         # or VAST_TEMPLATE_HASH=<existing template>
+./scripts/deploy-vast.sh all                # dry run
+./scripts/deploy-vast.sh --apply coding     # create template + endpoint + workergroup
+./scripts/deploy-vast.sh verify             # "pong" smoke test
+```
+
+## Unverified (check on a test endpoint before relying on it)
+- Official vLLM template image, and whether `VLLM_ARGS` accepts arbitrary flags (`--speculative-config`,
+  `--language-model-only`, `--reasoning-parser`, ...). If not, use a custom image/PyWorker.
+- `gpu_name` spellings (`L40S`, `RTX_A6000`, `A100_*`) and `gpu_ram` units (MB in filters, GB on workergroup).
+- Quoting of JSON flags inside the `env` string. Inspect the payload before `--apply`.
+- vast's OpenAI proxy lists no vision/embeddings; tool calls work, but `parallel_tool_calls` is unsupported.
+- Cold start re-downloads 31-62 GB weights per worker, as on RunPod; `cold_workers 0` makes that worst-case.
